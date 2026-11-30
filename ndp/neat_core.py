@@ -172,11 +172,12 @@ class Individual:
         self.fitness = 0.0
 
 
-def new_individual(trackers, emb, n_init=None):
-    """n_init = how many starting-embedding numbers (emb for 1 seed node, emb x 5 for the embryo)."""
-    return Individual(minimal_genome(emb + 1, 1, trackers["growth"]),        # +1 = bias input
-                      minimal_genome(emb + 1, emb, trackers["transform"]),
-                      minimal_genome(2 * emb + 1, 1, trackers["weight"]),
+def new_individual(trackers, emb, n_init=None, id_size=0):
+    """n_init = how many starting-embedding numbers (emb for 1 seed node, emb x 5 for the embryo).
+    id_size = length of the node ID each rule also reads (0 = no node IDs)."""
+    return Individual(minimal_genome(emb + id_size + 1, 1, trackers["growth"]),        # +1 = bias input
+                      minimal_genome(emb + id_size + 1, emb, trackers["transform"]),
+                      minimal_genome(2 * (emb + id_size) + 1, 1, trackers["weight"]),
                       [random.uniform(-1, 1) for _ in range(n_init or emb)])  # like x0 ~ U[-1, 1]        # like x0 ~ U[-1, 1]
 
 

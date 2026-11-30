@@ -146,8 +146,9 @@ def NEAT(config, fitness):
     np.random.seed(config["seed"])
     pop_size = config["neat_popsize"]
     trackers = {k: InnovationTracker() for k in RULES}
-    population = [new_individual(trackers, config["node_embedding_size"], config["nb_params_coevolve_initial_embeddings"])
-                  for _ in range(pop_size)]
+    population = [new_individual(trackers, config["node_embedding_size"], config["nb_params_coevolve_initial_embeddings"],
+                                 id_size=config["node_id_size"])                  
+    for _ in range(pop_size)]
     species = []
     num_cores = psutil.cpu_count(logical=False) if config["threads"] == -1 else config["threads"]
 

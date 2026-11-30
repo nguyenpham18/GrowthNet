@@ -20,7 +20,11 @@ from utils import dimensions_env, animate_graph, seed_python_numpy_torch_cuda, e
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 torch.autograd.set_grad_enabled(False)
 
-
+def add_ids(model, node_ids):
+    """Node IDs: wrap a rule so it reads [input, node ID] for every node (used for the embedding update)."""
+    def wrapped(x):
+        return model(torch.tensor(np.hstack([np.asarray(x), node_ids]), dtype=torch.float64))
+    return wrapped
 
 def make_embryo(config):
     """Embryo start: inputs -> hidden -> outputs, every node with a self-loop (weights start at 1)."""
@@ -32,6 +36,9 @@ def make_embryo(config):
     for h in config["hidden_nodes"]:
         for o in config["output_nodes"]:
             G.add_edge(h, o, weight=1.0)
+    for b in config["bias_nodes"]:  # bias node (always 1) feeds the hidden and output nodes
+        for v in config["hidden_nodes"] + config["output_nodes"]:
+            G.add_edge(b, v, weight=1.0)
     for v in list(G.nodes):
         G.add_edge(v, v, weight=1.0)
     return G
@@ -88,8 +95,9 @@ def env_rollout(G: nx.graph, config: dict, render=False, animate_graph_rollout: 
             )
 
         # Represent observation as a feature vector (node embedding) of the network
-        network_state[: config["observation_dim"]] = observation
-        persistent_observation = observation if config["persistent_observation_rollout"] else None
+        obs_in = np.append(np.asarray(observation, dtype=float), 1.0) if config.get("bias_input") else observation  # bias: extra input = 1
+        network_state[: len(obs_in)] = obs_in
+        persistent_observation = obs_in if config["persistent_observation_rollout"] else None
 
         # Let the network update its internal state
         network_state = propagate_features(
@@ -103,7 +111,8 @@ def env_rollout(G: nx.graph, config: dict, render=False, animate_graph_rollout: 
         )
 
         # Select action from the output nodes
-        action = network_state[-config["action_dim"] :]
+        # Embryo: outputs are fixed nodes (children are added at the end, so the last nodes are NOT the outputs)
+        action = network_state[config["output_nodes"]] if config.get("initial_graph") == "embryo" else network_state[-config["action_dim"] :]
 
         # Bound the action or convert it to a discrete action
         if isinstance(env.action_space, gym.spaces.Box):
@@ -126,6 +135,7 @@ def env_rollout(G: nx.graph, config: dict, render=False, animate_graph_rollout: 
 
         timestep += 1
 
+    env.close()  # needed so the video recorder writes the .mp4 file
     # print(episodeReward)
     return episodeReward
 
@@ -180,8 +190,7 @@ def fitness_functional(config: dict, render=False, animate_graph_growth=False, a
             # Create the network that transforms node embeddings
             if config["NN_transform_node_embedding_during_growth"]:
                 mlp_feature_transformation = MLP(
-                    input_dim=config["node_embedding_size"],
-                    output_dim=config["node_embedding_size"],
+                    input_dim=config["node_embedding_size"] + config["node_id_size"],                    output_dim=config["node_embedding_size"],
                     hidden_layers_dims=config["mlp_embedding_transform_hidden_layers_dims"],
                     last_layer_activated=config["transform_model_last_layer_activated"],
                     activation=torch.nn.Tanh(),
@@ -191,8 +200,7 @@ def fitness_functional(config: dict, render=False, animate_graph_growth=False, a
             # Create the network that dermines weights based on pair of node embeddings for node-based-growth with non-binary connectivity
             if config["node_based_growth"] and not config["binary_connectivity"]:
                 mlp_weight_values = MLP(
-                    input_dim=2 * config["node_embedding_size"],
-                    output_dim=1,
+                    input_dim=2 * (config["node_embedding_size"] + config["node_id_size"]),                    output_dim=1,
                     hidden_layers_dims=config["mlp_weight_values_hidden_layers_dims"],
                     last_layer_activated=config["mlp_weight_values_last_layer_activated"],
                     activation=torch.nn.Tanh(),
@@ -234,6 +242,13 @@ def fitness_functional(config: dict, render=False, animate_graph_growth=False, a
                             mlp_weight_values.parameters(),
                         )
             network_state = copy.deepcopy(initial_network_state)
+            # Node IDs: one-hot per starting node (None when node_ids is off)
+            if config["node_id_size"]:
+                n0 = config["initial_network_size"]
+                # one-hot family ID + time columns (age, depth), both start at 0
+                node_ids = np.hstack([np.eye(n0), np.zeros((n0, config["node_time_size"]))])
+            else:
+                node_ids = None
             obs_action_dim_tuple = None if "Network" in config["environment"] else (2, 2) if "gate" in config["environment"] else (config["observation_dim"], config["action_dim"])
 
             if render or checksum:
@@ -246,7 +261,9 @@ def fitness_functional(config: dict, render=False, animate_graph_growth=False, a
                 config["checksum_best_Graph_grown"] = gs
 
             for growth_cycle_nb in range(config["number_of_growth_cycles"]):
-                # Draw the graph
+                if node_ids is not None and config["node_time_size"]:
+                    node_ids[:, -2] += 1 / config["number_of_growth_cycles"]  # every node gets one cycle older
+                # Draw the graph              
 
                 if animate_graph_growth and growth_cycle_nb == 0:
                     animate_graph(
@@ -276,9 +293,9 @@ def fitness_functional(config: dict, render=False, animate_graph_growth=False, a
                     recurrent_activation_function=config["recurrent_activation_function"],
                     additive_update=config["additive_update"],
                     persistent_observation=None,
-                    feature_transformation_model=mlp_feature_transformation if config["NN_transform_node_embedding_during_growth"] else None,
+                    feature_transformation_model=(add_ids(mlp_feature_transformation, node_ids) if node_ids is not None else mlp_feature_transformation)
+                    if config["NN_transform_node_embedding_during_growth"] else None,
                 )
-
                 if animate_graph_growth:
                     animate_graph(
                         G=G,
@@ -300,8 +317,8 @@ def fitness_functional(config: dict, render=False, animate_graph_growth=False, a
                         self_link_allowed=config["self_link_allowed_during_querying"],
                     )
                 elif config["node_based_growth"]:
-                    embeddings_for_growth_model = network_state
-                    node_embeddings_concatenated_dict = None
+                    embeddings_for_growth_model = network_state if node_ids is None else np.hstack([np.asarray(network_state), node_ids])
+                    node_embeddings_concatenated_dict = None                
                 elif config["edge_based_growth"]:
                     raise NotImplementedError
 
@@ -310,7 +327,8 @@ def fitness_functional(config: dict, render=False, animate_graph_growth=False, a
                 if config.get("initial_graph") == "embryo":
                     # Embryo: only hidden nodes divide; input and output nodes stay fixed
                     new_nodes_predictions = np.array(new_nodes_predictions, dtype=bool).reshape(-1)
-                    new_nodes_predictions[config["input_nodes"] + config["output_nodes"]] = False
+                    new_nodes_predictions[config["input_nodes"] + config["bias_nodes"] + config["output_nodes"]] = False                
+                parents = np.where(np.atleast_1d(new_nodes_predictions))[0]  # children are added in this order
                 # Add new nodes and increase the network_state vector accordingly
                 G, network_state = add_new_nodes(
                     G=copy.deepcopy(G),
@@ -321,6 +339,12 @@ def fitness_functional(config: dict, render=False, animate_graph_growth=False, a
                     node_based_growth=config["node_based_growth"],
                     node_pairs_based_growth=config["node_pairs_based_growth"],
                 )
+                if node_ids is not None:
+                    node_ids = np.vstack([node_ids, node_ids[parents]])  # each child copies its parent's ID
+                    if config["node_time_size"] and len(parents):
+                        node_ids[-len(parents):, -2] = 0.0                                     # newborn: age 0
+                        node_ids[-len(parents):, -1] += 1 / config["number_of_growth_cycles"]  # one level deeper than parent
+                    assert len(node_ids) == len(G)
 
                 if animate_graph_growth:
                     animate_graph(
@@ -335,7 +359,8 @@ def fitness_functional(config: dict, render=False, animate_graph_growth=False, a
                     )
 
                 if len(G) > 1 and not config["binary_connectivity"]:
-                    G = update_weights(G=G, network_state=network_state, model=mlp_weight_values, config=config)
+                    state_for_weights = network_state if node_ids is None else np.hstack([np.asarray(network_state), node_ids])
+                    G = update_weights(G=G, network_state=state_for_weights, model=mlp_weight_values, config=config)                    
                     if animate_graph_growth:
                         animate_graph(
                             G=G,
@@ -362,6 +387,10 @@ def fitness_functional(config: dict, render=False, animate_graph_growth=False, a
                             print_labels=True,
                             growth_cycle=growth_cycle_nb,
                         )
+
+            if config.get("_keep_graph"):
+                # Used by check_ties.py: keep the grown network so it can be inspected
+                config["_last_graph"], config["_last_state"], config["_last_ids"] = G, network_state, node_ids
 
             if render or checksum:
                 ns = np.sum(network_state)
@@ -491,8 +520,9 @@ def bool_gates_fitness(G: nx.Graph, config: dict, render=False, animate_graph_ro
             )
 
         # Represent observation as a feature vector (node embedding) of the network
-        network_state[:2] = x
-        persistent_observation = x if config["persistent_observation_rollout"] else None
+        x_in = np.append(x, 1.0) if config.get("bias_input") else x  # bias: a 3rd input that is always 1
+        network_state[: len(x_in)] = x_in
+        persistent_observation = x_in if config["persistent_observation_rollout"] else None
 
         # Let the network update its internal state
         network_state = propagate_features(
@@ -508,10 +538,15 @@ def bool_gates_fitness(G: nx.Graph, config: dict, render=False, animate_graph_ro
         # Select action from the output nodes
         # Embryo: outputs are the embryo's fixed output nodes (new nodes are added at the end)
         output_values = network_state[config["output_nodes"]] if config.get("initial_graph") == "embryo" else network_state[-2:]
-        bool_prediction = np.argmax(output_values)
-
-        if bool_prediction == Y[idx]:
-            fitness += 1
+        if config.get("fitness") == "softmax":
+            # Softmax score: probability given to the correct output (tie = 0.5, clear win -> close to 1)
+            z = np.asarray(output_values, dtype=float).reshape(-1) / config.get("softmax_temperature", 0.1)
+            p = np.exp(z - z.max()) / np.exp(z - z.max()).sum()
+            fitness += p[Y[idx]]
+        else:
+            bool_prediction = np.argmax(output_values)
+            if bool_prediction == Y[idx]:
+                fitness += 1
 
         timestep += 1
 
@@ -617,17 +652,30 @@ def train_model(config):
     # Find number of trainable parameters
     # Embryo start (optional): 2 inputs, 1 hidden, 2 outputs
     if config.get("initial_graph") == "embryo":
-        config["input_nodes"], config["hidden_nodes"], config["output_nodes"] = [0, 1], [2], [3, 4]
-        config["initial_network_size"] = 5
+        # Embryo sized from the task: XOR = 2 in / 2 out, LunarLander = 8 in / 4 out
+        n_in = 2 if "gate" in config["environment"] else config["observation_dim"]
+        n_out = 2 if "gate" in config["environment"] else config["action_dim"]
+        n_bias = 1 if config.get("bias_input") else 0
+        config["input_nodes"] = list(range(n_in))
+        config["bias_nodes"] = list(range(n_in, n_in + n_bias))
+        config["hidden_nodes"] = [n_in + n_bias]
+        config["output_nodes"] = list(range(n_in + n_bias + 1, n_in + n_bias + 1 + n_out))
+        config["initial_network_size"] = n_in + n_bias + 1 + n_out
+        import utils
+        utils.EMBRYO_OUTPUT_NODES = config["output_nodes"]  # videos: color nodes 3 and 4 as outputs
 
+    # Node IDs (optional, follow-up paper's "intrinsic state"): each starting node gets a fixed one-hot ID,
+    # children copy their parent's ID, and the 3 rules read [embedding, ID]
+    config["node_time_size"] = 2 if config.get("node_time") else 0  # extra ID columns: age, depth
+    config["node_id_size"] = (config["initial_network_size"] + config["node_time_size"]) if config.get("node_ids") else 0
     # Find number of trainable parameters
     n_start = config["initial_network_size"] if config.get("initial_graph") == "embryo" else 1
     config["nb_params_coevolve_initial_embeddings"] = config["node_embedding_size"] * n_start if config["coevolve_initial_embeddings"] else 0
 
     config["input_size_growth_model"] = config["node_embedding_size"] * 2 if config["node_pairs_based_growth"] else config["node_embedding_size"]
+    config["input_size_growth_model"] += config["node_id_size"]    
     mlp_growth_model = MLP(
-        input_dim=config["input_size_growth_model"],
-        output_dim=1,
+        input_dim=config["input_size_growth_model"],        output_dim=1,
         hidden_layers_dims=config["mlp_growth_hidden_layers_dims"],
         last_layer_activated=config["growth_model_last_layer_activated"],
         activation=torch.nn.Tanh(),
@@ -637,9 +685,8 @@ def train_model(config):
 
     if config["NN_transform_node_embedding_during_growth"]:
         mlp_feature_transformation = MLP(
-            input_dim=config["node_embedding_size"],
-            output_dim=config["node_embedding_size"],
-            hidden_layers_dims=config["mlp_embedding_transform_hidden_layers_dims"],
+            input_dim=config["node_embedding_size"] + config["node_id_size"],
+            output_dim=config["node_embedding_size"],            hidden_layers_dims=config["mlp_embedding_transform_hidden_layers_dims"],
             last_layer_activated=config["transform_model_last_layer_activated"],
             activation=torch.nn.Tanh(),
             bias=config["transform_model_bias"],
@@ -651,8 +698,7 @@ def train_model(config):
     if config["node_based_growth"] and not config["binary_connectivity"]:
         output_dim_mlp = 1 if config["undirected"] else 2
         mlp_weight_values = MLP(
-            input_dim=2 * config["node_embedding_size"],
-            output_dim=1,
+            input_dim=2 * (config["node_embedding_size"] + config["node_id_size"]),            output_dim=1,
             hidden_layers_dims=config["mlp_weight_values_hidden_layers_dims"],
             last_layer_activated=config["mlp_weight_values_last_layer_activated"],
             activation=torch.nn.Tanh(),

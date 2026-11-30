@@ -216,7 +216,7 @@ def seed_python_numpy_torch_cuda(seed: int):
     torch.cuda.manual_seed(seed)
     torch.backends.cudnn.deterministic = True
 
-
+EMBRYO_OUTPUT_NODES = None  # set by train_model when initial_graph is "embryo", so videos color the real outputs
 def animate_graph(
     G,
     network_state,
@@ -233,12 +233,13 @@ def animate_graph(
     labels = dict([(i, np.round(vector_embedding, 3)) for i, vector_embedding in enumerate(network_state)]) if print_labels else None
     if nodes_role_dims is not None:
         observation_dim, action_dim = nodes_role_dims
-        color_map_nodes = [("indianred" if node < observation_dim else ("slategray" if node >= len(G) - action_dim else "white")) for node in G.nodes()]
+        out_nodes = EMBRYO_OUTPUT_NODES if EMBRYO_OUTPUT_NODES is not None else list(range(len(G) - action_dim, len(G)))
+        color_map_nodes = [("indianred" if node < observation_dim else ("slategray" if node in out_nodes else "white")) for node in G.nodes()]
     else:
         color_map_nodes = ["white" for node in G.nodes()]
     # Color yellow the node of the action_dim with the highnest activation
     if roullout:
-        color_map_nodes[np.argmax(network_state[-action_dim:]) - action_dim] = "orange"
+        color_map_nodes[out_nodes[int(np.argmax(network_state[out_nodes]))]] = "orange"
 
     nx.draw_networkx(
         G,
