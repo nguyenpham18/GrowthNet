@@ -1,0 +1,23 @@
+Champion from generation 359: 2 interneurons, 58 synapses, 3 growth cycles
+
+lineage ID        role    parent         born depth  tag
+I0                input   -                 0     0  0101010001110010
+I1                input   -                 0     0  0011100010101000
+I2                input   -                 0     0  0000010011110001
+I3                input   -                 0     0  0111111110011000
+I4                input   -                 0     0  1100101111001111
+I5                input   -                 0     0  1110101110001100
+I6                input   -                 0     0  1010000011110100
+I7                input   -                 0     0  1001001001101110
+B                 bias    -                 0     0  0110111001101101
+H                 hidden  -                 0     0  0111001011010000
+O0                output  -                 0     0  1000010001100110
+O1                output  -                 0     0  0011101101011010
+O2                output  -                 0     0  1111011100110000
+O3                output  -                 0     0  1001100111000101
+H.3               hidden  H                 3     1  0110101010010100
+
+cycle  interneurons  synapses  strongest parent pull
+    1             1        49                  0.000
+    2             1        49                  0.000
+    3             2        58                  0.000

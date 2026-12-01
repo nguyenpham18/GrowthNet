@@ -1,0 +1,221 @@
+{
+  "task": "lunar",
+  "target_hidden": 24,
+  "init_from": "trained/discrete-v2/champion.pkl",
+  "run": "runs/lineage/lunar-20261118-112303-discrete-24",
+  "label": "discrete-24",
+  "state": "discrete",
+  "tag_size": 16,
+  "reflex_arcs": true,
+  "parent_pull": 0.5,
+  "generations": 380,
+  "seconds": 1800.914666891098,
+  "seed": 1,
+  "popsize": 240,
+  "champion": {
+    "task": "lunar",
+    "growth_cycles": 5,
+    "validation": 277.14779719064217,
+    "hidden": 24,
+    "edges": 273,
+    "complexity": 37.65,
+    "generation": 314,
+    "selection": 257.9758651104158,
+    "selection_landed": 0.92
+  },
+  "events": [
+    {
+      "generation": 31,
+      "kind": "consolidate",
+      "iteration": 0,
+      "growth_cycles": 5,
+      "gain": 9.683669912527392,
+      "size_change": 1.6863888888888923,
+      "solved": true
+    },
+    {
+      "generation": 61,
+      "kind": "compress",
+      "iteration": 0,
+      "growth_cycles": 5,
+      "gain": -5.006181075485358,
+      "size_change": 0.07208333333333883,
+      "solved": true
+    },
+    {
+      "generation": 76,
+      "kind": "compress",
+      "iteration": 0,
+      "growth_cycles": 5,
+      "gain": 0.7449814056505488,
+      "size_change": 0.11624999999998664,
+      "solved": true
+    },
+    {
+      "generation": 91,
+      "kind": "compress",
+      "iteration": 0,
+      "growth_cycles": 5,
+      "gain": -1.418882607555588,
+      "size_change": -0.014583333333327175,
+      "solved": true
+    },
+    {
+      "generation": 106,
+      "kind": "compress",
+      "iteration": 0,
+      "growth_cycles": 5,
+      "gain": 2.054222043695404,
+      "size_change": -0.05069444444445281,
+      "solved": true
+    },
+    {
+      "generation": 121,
+      "kind": "compress",
+      "iteration": 0,
+      "growth_cycles": 5,
+      "gain": 9.197889901435587,
+      "size_change": -0.08458333333333456,
+      "solved": true
+    },
+    {
+      "generation": 136,
+      "kind": "compress",
+      "iteration": 0,
+      "growth_cycles": 5,
+      "gain": -7.352750098209981,
+      "size_change": -0.1108333333333249,
+      "solved": true
+    }
+  ],
+  "target": 200.0,
+  "test": {
+    "episodes": 100,
+    "mean": 255.11960510822297,
+    "std": 69.77770191986932,
+    "min": 14.249405771516209,
+    "landed_fraction": 0.9
+  },
+  "by_size": [
+    {
+      "hidden": 1,
+      "edges": 49,
+      "generation": 126,
+      "validation": 245.50104571837446,
+      "intact": {
+        "episodes": 100,
+        "mean": 218.8649933919582,
+        "std": 119.8580255043206,
+        "min": -380.88364635189714,
+        "landed_fraction": 0.94
+      },
+      "lesioned": {
+        "episodes": 100,
+        "mean": 218.8649933919582,
+        "std": 119.8580255043206,
+        "min": -380.88364635189714,
+        "landed_fraction": 0.94
+      }
+    },
+    {
+      "hidden": 2,
+      "edges": 57,
+      "generation": 4,
+      "validation": 273.5114573511765,
+      "intact": {
+        "episodes": 100,
+        "mean": 270.1410423643136,
+        "std": 39.480810153801585,
+        "min": 64.06763230202063,
+        "landed_fraction": 0.97
+      },
+      "lesioned": {
+        "episodes": 100,
+        "mean": 174.04316333396412,
+        "std": 145.17448979841794,
+        "min": -502.656947330184,
+        "landed_fraction": 0.66
+      }
+    },
+    {
+      "hidden": 4,
+      "edges": 76,
+      "generation": 2,
+      "validation": 270.06713051498616,
+      "intact": {
+        "episodes": 100,
+        "mean": 262.7209356182854,
+        "std": 54.05257902888638,
+        "min": -39.490499253786666,
+        "landed_fraction": 0.96
+      },
+      "lesioned": {
+        "episodes": 100,
+        "mean": 215.93289298413004,
+        "std": 122.58344648590393,
+        "min": -293.1736123241908,
+        "landed_fraction": 0.9
+      }
+    },
+    {
+      "hidden": 6,
+      "edges": 101,
+      "generation": 149,
+      "validation": 270.25797285020724,
+      "intact": {
+        "episodes": 100,
+        "mean": 258.28594560221705,
+        "std": 74.70743997216343,
+        "min": -35.01698008704544,
+        "landed_fraction": 0.91
+      },
+      "lesioned": {
+        "episodes": 100,
+        "mean": -124.7896913309532,
+        "std": 75.90476742923006,
+        "min": -571.6411222708954,
+        "landed_fraction": 0.0
+      }
+    },
+    {
+      "hidden": 16,
+      "edges": 225,
+      "generation": 52,
+      "validation": 274.40494659425144,
+      "intact": {
+        "episodes": 100,
+        "mean": 268.1348267708419,
+        "std": 47.434173902290816,
+        "min": 33.80440205303313,
+        "landed_fraction": 0.96
+      },
+      "lesioned": {
+        "episodes": 100,
+        "mean": -92.71685333500946,
+        "std": 43.68167595793536,
+        "min": -247.63819910028823,
+        "landed_fraction": 0.0
+      }
+    },
+    {
+      "hidden": 24,
+      "edges": 273,
+      "generation": 314,
+      "validation": 277.14779719064217,
+      "intact": {
+        "episodes": 100,
+        "mean": 255.11960510822297,
+        "std": 69.77770191986932,
+        "min": 14.249405771516209,
+        "landed_fraction": 0.9
+      },
+      "lesioned": {
+        "episodes": 100,
+        "mean": 203.03731227176763,
+        "std": 124.74690729096642,
+        "min": -300.1501115386259,
+        "landed_fraction": 0.8
+      }
+    }
+  ]
+}

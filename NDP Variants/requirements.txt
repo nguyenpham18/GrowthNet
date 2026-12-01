@@ -1,0 +1,21 @@
+# Everything in this folder, including Lunar Lander. Tested on Python 3.11.
+# swig is only needed to build Box2D where no prebuilt wheel exists.
+celluloid
+cma
+GitPython
+gymnasium[box2d]>=1.0
+matplotlib
+networkx
+numpy
+psutil
+pytest
+PyYAML
+scipy
+swig
+torch
+pre-commit
+moviepy
+powerlaw
+multiprocess
+dill
+pandas

@@ -1,0 +1,223 @@
+{
+  "task": "lunar",
+  "run": "runs/lineage/lunar-20261116-213858-discrete-v2",
+  "label": "discrete-v2",
+  "state": "discrete",
+  "tag_size": 16,
+  "reflex_arcs": true,
+  "parent_pull": 0.5,
+  "generations": 478,
+  "seconds": 1501.863713979721,
+  "seed": 1,
+  "popsize": 240,
+  "champion": {
+    "task": "lunar",
+    "growth_cycles": 3,
+    "validation": 272.49645960376733,
+    "hidden": 2,
+    "edges": 58,
+    "complexity": 9.350000000000001,
+    "generation": 359,
+    "selection": 271.85107405568647,
+    "selection_landed": 0.98
+  },
+  "events": [
+    {
+      "generation": 62,
+      "kind": "consolidate",
+      "iteration": 0,
+      "growth_cycles": 2,
+      "gain": 8.546574164404689,
+      "size_change": -1.0929166666666665,
+      "solved": false
+    },
+    {
+      "generation": 92,
+      "kind": "next_iteration",
+      "iteration": 1,
+      "growth_cycles": 3,
+      "gain": -4.275909763046016,
+      "size_change": -0.04208333333333414,
+      "solved": false
+    },
+    {
+      "generation": 143,
+      "kind": "consolidate",
+      "iteration": 1,
+      "growth_cycles": 3,
+      "gain": 7.909331950462871,
+      "size_change": 0.4013888888888868,
+      "solved": false
+    },
+    {
+      "generation": 173,
+      "kind": "compress",
+      "iteration": 1,
+      "growth_cycles": 3,
+      "gain": -3.42226223680683,
+      "size_change": 0.20833333333333393,
+      "solved": true
+    },
+    {
+      "generation": 188,
+      "kind": "compress",
+      "iteration": 1,
+      "growth_cycles": 3,
+      "gain": 7.091649057206155,
+      "size_change": 0.09111111111111292,
+      "solved": true
+    },
+    {
+      "generation": 203,
+      "kind": "compress",
+      "iteration": 1,
+      "growth_cycles": 3,
+      "gain": 13.211351495713899,
+      "size_change": -0.584444444444447,
+      "solved": true
+    },
+    {
+      "generation": 218,
+      "kind": "compress",
+      "iteration": 1,
+      "growth_cycles": 3,
+      "gain": 29.812846899237144,
+      "size_change": -2.701944444444443,
+      "solved": true
+    },
+    {
+      "generation": 233,
+      "kind": "compress",
+      "iteration": 1,
+      "growth_cycles": 3,
+      "gain": 2.506215853097899,
+      "size_change": -0.19319444444444578,
+      "solved": true
+    },
+    {
+      "generation": 248,
+      "kind": "compress",
+      "iteration": 1,
+      "growth_cycles": 3,
+      "gain": -2.6170120912831862,
+      "size_change": 0.8013888888888907,
+      "solved": true
+    }
+  ],
+  "target": 200.0,
+  "test": {
+    "episodes": 100,
+    "mean": 269.406817362598,
+    "std": 40.7158252222398,
+    "min": 58.51370068460392,
+    "landed_fraction": 0.97
+  },
+  "by_size": [
+    {
+      "hidden": 1,
+      "edges": 49,
+      "generation": 211,
+      "validation": 253.68433858412922,
+      "intact": {
+        "episodes": 100,
+        "mean": 233.40668169881303,
+        "std": 91.72599319076629,
+        "min": -49.13032686834032,
+        "landed_fraction": 0.85
+      },
+      "lesioned": {
+        "episodes": 100,
+        "mean": 233.40668169881303,
+        "std": 91.72599319076629,
+        "min": -49.13032686834032,
+        "landed_fraction": 0.85
+      }
+    },
+    {
+      "hidden": 2,
+      "edges": 58,
+      "generation": 359,
+      "validation": 272.49645960376733,
+      "intact": {
+        "episodes": 100,
+        "mean": 269.406817362598,
+        "std": 40.7158252222398,
+        "min": 58.51370068460392,
+        "landed_fraction": 0.97
+      },
+      "lesioned": {
+        "episodes": 100,
+        "mean": 172.89357166286393,
+        "std": 165.2166135096512,
+        "min": -562.8384305649099,
+        "landed_fraction": 0.69
+      }
+    },
+    {
+      "hidden": 4,
+      "edges": 76,
+      "generation": 375,
+      "validation": 275.48232459140297,
+      "intact": {
+        "episodes": 100,
+        "mean": 254.13509388875227,
+        "std": 89.21512478310838,
+        "min": -186.07151931665123,
+        "landed_fraction": 0.93
+      },
+      "lesioned": {
+        "episodes": 100,
+        "mean": 205.26514229494595,
+        "std": 139.2256999608109,
+        "min": -460.0724842443575,
+        "landed_fraction": 0.9
+      }
+    },
+    {
+      "hidden": 5,
+      "edges": 87,
+      "generation": 332,
+      "validation": 275.25523791815505,
+      "intact": {
+        "episodes": 100,
+        "mean": 256.37903816196194,
+        "std": 69.88127471265288,
+        "min": -16.477704949501444,
+        "landed_fraction": 0.91
+      },
+      "lesioned": {
+        "episodes": 100,
+        "mean": 208.985764966324,
+        "std": 142.84584057033277,
+        "min": -472.0314091948014,
+        "landed_fraction": 0.9
+      }
+    }
+  ],
+  "note": "champion.pkl is the 2-hidden-node network, promoted after a 500-episode re-test on new episodes (seeds 90,000,000+). The run's own pick (5 hidden nodes, chosen on 100 selection episodes) is kept as champion_selected_5hidden.pkl.",
+  "selected_champion_test": {
+    "episodes": 100,
+    "mean": 256.37903816196194,
+    "std": 69.88127471265288,
+    "min": -16.477704949501444,
+    "landed_fraction": 0.91
+  },
+  "retest_500_new_episodes": {
+    "2_hidden": {
+      "mean": 267.0,
+      "landed_fraction": 0.966
+    },
+    "4_hidden": {
+      "mean": 261.0,
+      "landed_fraction": 0.952
+    },
+    "5_hidden": {
+      "mean": 257.6,
+      "landed_fraction": 0.93
+    },
+    "1_hidden": {
+      "mean": 223.9,
+      "landed_fraction": 0.802
+    }
+  }
+}

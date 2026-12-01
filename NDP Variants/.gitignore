@@ -1,0 +1,16 @@
+**/.DS_STORE
+**/*.pyc
+**/*.swp
+MANIFEST
+*.egg-info
+__pycache__/
+._*
+.vscode/
+*.pyc
+.pytest_cache/
+*.sif
+saved_models/
+runs/
+
+.venv/
+.DS_Store
