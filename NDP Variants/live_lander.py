@@ -3,8 +3,8 @@
 Run it in a second terminal while `lunar_lander.py train` (or growth_study.sh) is running,
 or afterwards to replay a finished run:
 
-    ../../.venv/bin/python live_lander.py          # starts on the best finished model
-    ../../.venv/bin/python live_lander.py --live   # starts on the run that is training now
+    python live_lander.py          # starts on the best finished model
+    python live_lander.py --live   # starts on the run that is training now
 
 Two buttons in the window switch between the trained model that lands and live training.
 

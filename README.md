@@ -97,7 +97,7 @@ Ranges are 95% intervals over episodes. Silencing the champion's hidden nodes dr
 
 ## Files
 
-Everything is in [`NDP Variants`](NDP%20Variants/README.md), which does not import from `ndp/`
+The lander is in [`NDP Variants`](NDP%20Variants/README.md), which does not import from `ndp/`
 or `ndp-discrete/`.
 
 | File | Purpose |
@@ -107,10 +107,12 @@ or `ndp-discrete/`.
 | `live_lander.py` | Live window |
 | `retest.py` | Score saved networks on new episodes |
 | `neat_core.py` | NEAT |
+| `node_states.py` | Input-reachability bits |
+| `growth_study.sh`, `discrete_study.sh` | Earlier training studies |
 | `trained/` | The two saved runs |
 | `tests_checks/` | Tests |
 
-The folder also holds the earlier XOR experiments; see its [README](NDP%20Variants/README.md).
+More detail and earlier lander results: [`NDP Variants/README.md`](NDP%20Variants/README.md).
 
 ## Credits
 

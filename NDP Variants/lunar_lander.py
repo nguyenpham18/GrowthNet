@@ -2,10 +2,10 @@
 
 From the `NDP Variants` folder:
 
-    ../../.venv/bin/python lunar_lander.py train --minutes 20
-    ../../.venv/bin/python lunar_lander.py play                 # watch the latest champion land
-    ../../.venv/bin/python lunar_lander.py play --gif           # save landing.gif instead of a window
-    ../../.venv/bin/python lunar_lander.py train --task xor --generations 60
+    python lunar_lander.py train --minutes 20
+    python lunar_lander.py play                 # watch the latest champion land
+    python lunar_lander.py play --gif           # save landing.gif instead of a window
+    python lunar_lander.py train --task xor --generations 60
 
 Evolution is gradient-free NEAT over the developmental rules and founder tags.
 Checkpoints are pickles: load only runs you trained yourself.
